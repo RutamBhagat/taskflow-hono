@@ -1,0 +1,24 @@
+{
+  "name": "@taskflow-hono/auth",
+  "type": "module",
+  "exports": {
+    ".": {
+      "default": "./src/index.ts"
+    },
+    "./*": {
+      "default": "./src/*.ts"
+    }
+  },
+  "scripts": {},
+  "dependencies": {
+    "@taskflow-hono/db": "workspace:*",
+    "@taskflow-hono/env": "workspace:*",
+    "better-auth": "catalog:",
+    "dotenv": "catalog:",
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@taskflow-hono/config": "workspace:*",
+    "typescript": "catalog:"
+  }
+}

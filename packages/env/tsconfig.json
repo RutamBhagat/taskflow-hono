@@ -1,0 +1,3 @@
+{
+  "extends": "@taskflow-hono/config/tsconfig.base.json"
+}
