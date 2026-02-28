@@ -31,7 +31,7 @@ Design your schema around these entities. You may add fields, but do not remove 
 
 ```
 User
-  id          uuid, primary key
+  id          string, primary key
   name        string, required
   email       string, unique, required
   password    string, securely hashed, required
@@ -41,7 +41,7 @@ Project
   id          uuid, primary key
   name        string, required
   description string, optional
-  owner_id    uuid → User
+  owner_id    string → User
   created_at  timestamp
 
 Task
@@ -51,12 +51,14 @@ Task
   status      enum: todo | in_progress | done
   priority    enum: low | medium | high
   project_id  uuid → Project
-  creator_id  uuid → User
-  assignee_id uuid → User, nullable
+  creator_id  string → User
+  assignee_id string → User, nullable
   due_date    date, optional
   created_at  timestamp
   updated_at  timestamp
 ```
+
+`User.id` is a string because Better Auth owns the user table and uses portable text identifiers by default. App-owned tables may still use UUID primary keys, but any foreign key to `User.id` must use the same string type.
 
 Use **PostgreSQL**. Schema must be managed via migrations — not auto-migrate or ORM magic.
 
