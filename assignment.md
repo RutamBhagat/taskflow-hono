@@ -67,7 +67,7 @@ Use **PostgreSQL**. Schema must be managed via migrations — not auto-migrate o
 ## Backend Requirements
 
 > Required for: Full Stack and Backend roles
-> Language: **Go (preferred)**. If you're not comfortable with Go, use a language you know well — note your choice in the README.
+> Language: Use a language you know well — note your choice in the README.
 
 ### Authentication
 
