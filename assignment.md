@@ -17,11 +17,11 @@ This is not a to-do app demo. It's a small product with authentication, relation
 
 ## Who Builds What
 
-| Role | Backend (Go) | Frontend (React) | Docker + README |
-|---|---|---|---|
-| Full Stack Engineer | ✅ Required | ✅ Required | ✅ Required |
-| Backend Engineer | ✅ Required | ❌ Not required — include a Postman/Bruno collection or test suite instead | ✅ Required |
-| Frontend Engineer | ❌ Not required — build against the mock API spec in [Appendix A](#appendix-a-mock-api-spec-for-frontend-only-candidates) | ✅ Required | ✅ Required |
+| Role                | Backend (Go)                                                                                                              | Frontend (React)                                                           | Docker + README |
+| ------------------- | ------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------- | --------------- |
+| Full Stack Engineer | ✅ Required                                                                                                               | ✅ Required                                                                | ✅ Required     |
+| Backend Engineer    | ✅ Required                                                                                                               | ❌ Not required — include a Postman/Bruno collection or test suite instead | ✅ Required     |
+| Frontend Engineer   | ❌ Not required — build against the mock API spec in [Appendix A](#appendix-a-mock-api-spec-for-frontend-only-candidates) | ✅ Required                                                                | ✅ Required     |
 
 ---
 
@@ -71,12 +71,12 @@ Use **PostgreSQL**. Schema must be managed via migrations — not auto-migrate o
 
 ### Authentication
 
-| Method | Endpoint | Description |
-|---|---|---|
-| POST | `/api/auth/sign-up/email` | Register with name, email, password |
-| POST | `/api/auth/sign-in/email` | Sign in with email and password |
-| POST | `/api/auth/sign-out` | Sign out the current session |
-| GET | `/api/auth/get-session` | Return the current session + user, or `null` if signed out |
+| Method | Endpoint                  | Description                                                |
+| ------ | ------------------------- | ---------------------------------------------------------- |
+| POST   | `/api/auth/sign-up/email` | Register with name, email, password                        |
+| POST   | `/api/auth/sign-in/email` | Sign in with email and password                            |
+| POST   | `/api/auth/sign-out`      | Sign out the current session                               |
+| GET    | `/api/auth/get-session`   | Return the current session + user, or `null` if signed out |
 
 - Passwords must be stored using **Better Auth's built-in password hashing**. Better Auth uses `scrypt` by default; if you override hashing, document the algorithm and rationale in the README.
 - Use **Better Auth** for email/password authentication and server-managed sessions
@@ -85,22 +85,22 @@ Use **PostgreSQL**. Schema must be managed via migrations — not auto-migrate o
 
 ### Projects API
 
-| Method | Endpoint | Description |
-|---|---|---|
-| GET | `/api/projects` | List projects the current user owns or has tasks in |
-| POST | `/api/projects` | Create a project (owner = current user) |
-| GET | `/api/projects/:id` | Get project details + its tasks |
-| PATCH | `/api/projects/:id` | Update name/description (owner only) |
-| DELETE | `/api/projects/:id` | Delete project and all its tasks (owner only) |
+| Method | Endpoint            | Description                                         |
+| ------ | ------------------- | --------------------------------------------------- |
+| GET    | `/api/projects`     | List projects the current user owns or has tasks in |
+| POST   | `/api/projects`     | Create a project (owner = current user)             |
+| GET    | `/api/projects/:id` | Get project details + its tasks                     |
+| PATCH  | `/api/projects/:id` | Update name/description (owner only)                |
+| DELETE | `/api/projects/:id` | Delete project and all its tasks (owner only)       |
 
 ### Tasks API
 
-| Method | Endpoint | Description |
-|---|---|---|
-| GET | `/api/projects/:id/tasks` | List tasks — support `?status=` and `?assignee=` filters |
-| POST | `/api/projects/:id/tasks` | Create a task (`creator_id` = current user) |
-| PATCH | `/api/tasks/:id` | Update title, description, status, priority, assignee, due_date |
-| DELETE | `/api/tasks/:id` | Delete task (project owner or task creator only) |
+| Method | Endpoint                  | Description                                                     |
+| ------ | ------------------------- | --------------------------------------------------------------- |
+| GET    | `/api/projects/:id/tasks` | List tasks — support `?status=` and `?assignee=` filters        |
+| POST   | `/api/projects/:id/tasks` | Create a task (`creator_id` = current user)                     |
+| PATCH  | `/api/tasks/:id`          | Update title, description, status, priority, assignee, due_date |
+| DELETE | `/api/tasks/:id`          | Delete task (project owner or task creator only)                |
 
 ### General API Requirements
 
@@ -136,13 +136,13 @@ Use **PostgreSQL**. Schema must be managed via migrations — not auto-migrate o
 
 ### Pages & Views
 
-| View | Requirements |
-|---|---|
+| View             | Requirements                                                                                      |
+| ---------------- | ------------------------------------------------------------------------------------------------- |
 | Login / Register | Form with client-side validation using **Zod**, error handling, Better Auth sign-in/sign-up flows |
-| Projects list | Show all accessible projects, button to create new project |
-| Project detail | Tasks listed or grouped, filter by status and assignee |
-| Task create/edit | Modal or side panel — title, status, priority, assignee, due date |
-| Navbar | Show logged-in user's name, logout button |
+| Projects list    | Show all accessible projects, button to create new project                                        |
+| Project detail   | Tasks listed or grouped, filter by status and assignee                                            |
+| Task create/edit | Modal or side panel — title, status, priority, assignee, due date                                 |
+| Navbar           | Show logged-in user's name, logout button                                                         |
 
 ### UX & State
 
@@ -191,7 +191,6 @@ When that final step is done, the repository must meet these container requireme
 - The repo must include `.env.example` with every required variable and sensible defaults
 - The API `Dockerfile` must use a multi-stage build with a build stage and a minimal runtime stage
 
-
 ### Migrations
 
 - Use a migration tool: `https://www.npmjs.com/package/@drepkovsky/drizzle-migrations`, or equivalent
@@ -209,12 +208,15 @@ When that final step is done, the repository must meet these container requireme
 Your README is evaluated as part of the rubric. It must include all of the following sections:
 
 ### 1. Overview
+
 What this is, what it does, and what tech stack you used.
 
 ### 2. Architecture Decisions
+
 Why did you structure things the way you did? What tradeoffs did you make? What did you intentionally leave out and why?
 
 ### 3. Running Locally
+
 Exact commands from `git clone` to the app running in a browser. Assume the reviewer has Docker and nothing else installed.
 
 ```bash
@@ -227,19 +229,24 @@ docker compose up
 ```
 
 ### 4. Running Migrations
+
 If migrations don't run automatically on startup, provide the exact commands.
 
 ### 5. Test Credentials
+
 Seed user credentials so we can log in immediately without registering:
+
 ```
 Email:    test@example.com
 Password: password123
 ```
 
 ### 6. API Reference
+
 List all endpoints with request/response examples, or link to a Postman/Bruno collection in the repo.
 
 ### 7. What You'd Do With More Time
+
 Honest reflection. What shortcuts did you take? What would you improve or add? This section matters — it tells us how you think about quality and tradeoffs.
 
 ---
@@ -248,17 +255,17 @@ Honest reflection. What shortcuts did you take? What would you improve or add? T
 
 Minimum passing scores: **28 / 45** for Full Stack · **16 / 25** for Frontend-only or Backend-only
 
-| Area | What we look for | Points | Roles |
-|---|---|---|---|
-| **Correctness** | Does it run? Does auth work end-to-end? Can we complete the core flows? | 5 | All |
-| **Code quality** | Naming, structure, separation of concerns, reviewable code, no god functions | 5 | All |
-| **API design** | RESTful conventions, correct HTTP status codes, clean error responses, auth handled properly | 5 | FS, BE |
-| **Data modeling** | Schema makes sense, migrations are clean, indexes where appropriate | 5 | FS, BE |
-| **UI/UX** | Usable, consistent, handles loading/error/empty states, responsive | 5 | FS, FE |
-| **Component design** | Sensible breakdown, state managed at the right level, no prop-drilling nightmares | 5 | FS, FE |
-| **Docker & DevEx** | Does `docker compose up` just work? Multi-stage Dockerfile? `.env.example` present? | 5 | All |
-| **README quality** | Clear setup, architecture reasoning, honest "what's missing" section | 5 | All |
-| **Bonus** | Tests, pagination, drag-and-drop, real-time, dark mode, stats endpoint | +5 | All |
+| Area                 | What we look for                                                                             | Points | Roles  |
+| -------------------- | -------------------------------------------------------------------------------------------- | ------ | ------ |
+| **Correctness**      | Does it run? Does auth work end-to-end? Can we complete the core flows?                      | 5      | All    |
+| **Code quality**     | Naming, structure, separation of concerns, reviewable code, no god functions                 | 5      | All    |
+| **API design**       | RESTful conventions, correct HTTP status codes, clean error responses, auth handled properly | 5      | FS, BE |
+| **Data modeling**    | Schema makes sense, migrations are clean, indexes where appropriate                          | 5      | FS, BE |
+| **UI/UX**            | Usable, consistent, handles loading/error/empty states, responsive                           | 5      | FS, FE |
+| **Component design** | Sensible breakdown, state managed at the right level, no prop-drilling nightmares            | 5      | FS, FE |
+| **Docker & DevEx**   | Does `docker compose up` just work? Multi-stage Dockerfile? `.env.example` present?          | 5      | All    |
+| **README quality**   | Clear setup, architecture reasoning, honest "what's missing" section                         | 5      | All    |
+| **Bonus**            | Tests, pagination, drag-and-drop, real-time, dark mode, stats endpoint                       | +5     | All    |
 
 ### Automatic Disqualifiers
 
@@ -288,6 +295,7 @@ The following will result in immediate rejection, regardless of other quality:
 If you are applying for a **Frontend-only** role, build your UI against this mock API. You may use `json-server`, `msw` (Mock Service Worker), or any other mocking approach — just document it in your README.
 
 ### Base URL
+
 ```
 http://localhost:4000
 ```
@@ -295,6 +303,7 @@ http://localhost:4000
 ### Auth endpoints
 
 **POST `/api/auth/sign-up/email`**
+
 ```json
 // Request
 { "name": "Jane Doe", "email": "jane@example.com", "password": "secret123" }
@@ -304,6 +313,7 @@ http://localhost:4000
 ```
 
 **POST `/api/auth/sign-in/email`**
+
 ```json
 // Request
 { "email": "jane@example.com", "password": "secret123" }
@@ -313,9 +323,13 @@ http://localhost:4000
 ```
 
 **GET `/api/auth/get-session`**
+
 ```json
 // Response 200
-{ "user": { "id": "uuid", "name": "Jane Doe", "email": "jane@example.com" }, "session": { "id": "uuid", "userId": "uuid", "expiresAt": "2026-04-10T10:00:00Z" } }
+{
+  "user": { "id": "uuid", "name": "Jane Doe", "email": "jane@example.com" },
+  "session": { "id": "uuid", "userId": "uuid", "expiresAt": "2026-04-10T10:00:00Z" }
+}
 ```
 
 **POST `/api/auth/sign-out`** → Response `200 OK`
@@ -325,16 +339,24 @@ http://localhost:4000
 All protected requests must include the Better Auth session cookie.
 
 **GET `/api/projects`**
+
 ```json
 // Response 200
 {
   "projects": [
-    { "id": "uuid", "name": "Website Redesign", "description": "Q2 project", "owner_id": "uuid", "created_at": "2026-04-01T10:00:00Z" }
+    {
+      "id": "uuid",
+      "name": "Website Redesign",
+      "description": "Q2 project",
+      "owner_id": "uuid",
+      "created_at": "2026-04-01T10:00:00Z"
+    }
   ]
 }
 ```
 
 **POST `/api/projects`**
+
 ```json
 // Request
 { "name": "New Project", "description": "Optional description" }
@@ -344,17 +366,32 @@ All protected requests must include the Better Auth session cookie.
 ```
 
 **GET `/api/projects/:id`**
+
 ```json
 // Response 200
 {
-  "id": "uuid", "name": "Website Redesign", "description": "Q2 project", "owner_id": "uuid",
+  "id": "uuid",
+  "name": "Website Redesign",
+  "description": "Q2 project",
+  "owner_id": "uuid",
   "tasks": [
-    { "id": "uuid", "title": "Design homepage", "status": "in_progress", "priority": "high", "creator_id": "uuid", "assignee_id": "uuid", "due_date": "2026-04-15", "created_at": "...", "updated_at": "..." }
+    {
+      "id": "uuid",
+      "title": "Design homepage",
+      "status": "in_progress",
+      "priority": "high",
+      "creator_id": "uuid",
+      "assignee_id": "uuid",
+      "due_date": "2026-04-15",
+      "created_at": "...",
+      "updated_at": "..."
+    }
   ]
 }
 ```
 
 **PATCH `/api/projects/:id`**
+
 ```json
 // Request
 { "name": "Updated Name", "description": "Updated description" }
@@ -366,22 +403,41 @@ All protected requests must include the Better Auth session cookie.
 ### Tasks endpoints
 
 **GET `/api/projects/:id/tasks?status=todo&assignee=uuid`**
+
 ```json
 // Response 200
-{ "tasks": [ /* task objects */ ] }
+{
+  "tasks": [
+    /* task objects */
+  ]
+}
 ```
 
 **POST `/api/projects/:id/tasks`**
+
 ```json
 // Request
-{ "title": "Design homepage", "description": "...", "priority": "high", "assignee_id": "uuid", "due_date": "2026-04-15" }
+{
+  "title": "Design homepage",
+  "description": "...",
+  "priority": "high",
+  "assignee_id": "uuid",
+  "due_date": "2026-04-15"
+}
 // Response 201 — returns created task object with creator_id set to the current user
 ```
 
 **PATCH `/api/tasks/:id`**
+
 ```json
 // Request — all fields optional
-{ "title": "Updated title", "status": "done", "priority": "low", "assignee_id": "uuid", "due_date": "2026-04-20" }
+{
+  "title": "Updated title",
+  "status": "done",
+  "priority": "low",
+  "assignee_id": "uuid",
+  "due_date": "2026-04-20"
+}
 // Response 200 — returns updated task object
 ```
 
@@ -411,4 +467,4 @@ All protected requests must include the Better Auth session cookie.
 
 ---
 
-*Questions? Reply to the email this was sent from. Good luck — we look forward to seeing what you build.*
+_Questions? Reply to the email this was sent from. Good luck — we look forward to seeing what you build._
