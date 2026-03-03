@@ -31,3 +31,10 @@ export function createAuth() {
 }
 
 export const auth = createAuth();
+
+type AuthSession = typeof auth.$Infer.Session;
+
+export type AuthVariables = {
+  user: AuthSession["user"];
+  session: AuthSession["session"];
+};
