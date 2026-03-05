@@ -1,5 +1,5 @@
 import { type AuthVariables } from "@taskflow-hono/auth";
-import { db, desc, eq, or } from "@taskflow-hono/db";
+import { and, db, desc, eq, exists, or, sql } from "@taskflow-hono/db";
 import { project } from "@taskflow-hono/db/schema/projects";
 import { task } from "@taskflow-hono/db/schema/tasks";
 import { Hono } from "hono";
@@ -13,8 +13,20 @@ const projectRoutes = new Hono<{
 projectRoutes.get("/", requireAuth, async (c) => {
   const user = c.var.user;
 
+  // checks if current project has a task involving this user
+  const projectWithUserTask = db
+    .select({ id: sql`1` })
+    .from(task)
+    .where(
+      and(
+        eq(task.projectId, project.id),
+        or(eq(task.creatorId, user.id), eq(task.assigneeId, user.id)),
+      ),
+    );
+
+  // returns projects the user owns or can access through one of their tasks
   const projects = await db
-    .selectDistinct({
+    .select({
       id: project.id,
       name: project.name,
       description: project.description,
@@ -22,10 +34,7 @@ projectRoutes.get("/", requireAuth, async (c) => {
       created_at: project.createdAt,
     })
     .from(project)
-    .leftJoin(task, eq(task.projectId, project.id))
-    .where(
-      or(eq(project.ownerId, user.id), eq(task.creatorId, user.id), eq(task.assigneeId, user.id)),
-    )
+    .where(or(eq(project.ownerId, user.id), exists(projectWithUserTask)))
     .orderBy(desc(project.createdAt));
 
   return c.json({ projects });
