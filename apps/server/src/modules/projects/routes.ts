@@ -6,7 +6,7 @@ import { task } from "@taskflow-hono/db/schema/tasks";
 import { Hono } from "hono";
 
 import { requireAuth } from "@/middleware/require-auth";
-import { createProjectSchema } from "./schemas";
+import { createProjectSchema, updateProjectSchema } from "./schemas";
 
 const projectRoutes = new Hono<{
   Variables: AuthVariables;
@@ -109,6 +109,33 @@ projectRoutes.get("/:id", requireAuth, async (c) => {
     ...projectDetails,
     tasks,
   });
+});
+
+projectRoutes.patch("/:id", requireAuth, zValidator("json", updateProjectSchema), async (c) => {
+  const user = c.var.user;
+  const projectId = c.req.param("id");
+  const body = c.req.valid("json");
+
+  const [updatedProject] = await db
+    .update(project)
+    .set({
+      name: body.name,
+      description: body.description,
+    })
+    .where(and(eq(project.id, projectId), eq(project.ownerId, user.id)))
+    .returning({
+      id: project.id,
+      name: project.name,
+      description: project.description,
+      owner_id: project.ownerId,
+      created_at: project.createdAt,
+    });
+
+  if (!updatedProject) {
+    return c.json({ message: "Project not found" }, 404);
+  }
+
+  return c.json({ project: updatedProject });
 });
 
 export { projectRoutes };
