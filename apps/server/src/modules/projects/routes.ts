@@ -1,31 +1,18 @@
 import { type AuthVariables } from "@taskflow-hono/auth";
 import { zValidator } from "@hono/zod-validator";
-import { and, db, desc, eq, exists, or, sql } from "@taskflow-hono/db";
+import { and, db, desc, eq } from "@taskflow-hono/db";
 import { project } from "@taskflow-hono/db/schema/projects";
 import { task } from "@taskflow-hono/db/schema/tasks";
 import { Hono } from "hono";
 
 import { requireAuth } from "@/middleware/require-auth";
+import { getProjectAccessCondition } from "./repository";
 import { createProjectSchema, updateProjectSchema } from "./schemas";
+import { taskRoutes } from "../tasks/project-task-routes";
 
 const projectRoutes = new Hono<{
   Variables: AuthVariables;
 }>();
-
-function getProjectAccessCondition(userId: string) {
-  // checks if current project has a task involving this user
-  const projectWithUserTask = db
-    .select({ id: sql`1` })
-    .from(task)
-    .where(
-      and(
-        eq(task.projectId, project.id),
-        or(eq(task.creatorId, userId), eq(task.assigneeId, userId)),
-      ),
-    );
-
-  return or(eq(project.ownerId, userId), exists(projectWithUserTask));
-}
 
 projectRoutes.get("/", requireAuth, async (c) => {
   const user = c.var.user;
@@ -175,5 +162,7 @@ projectRoutes.delete("/:id", requireAuth, async (c) => {
 
   return new Response(null, { status: 204 });
 });
+
+projectRoutes.route("/:id/tasks", taskRoutes);
 
 export { projectRoutes };
