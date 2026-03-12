@@ -8,24 +8,12 @@ import { Hono } from "hono";
 
 import { requireAuth } from "@/middleware/require-auth";
 import { getProjectAccessCondition } from "../projects/repository";
+import { taskResponseFields } from "./repository";
 import { createProjectTaskSchema, listProjectTasksQuerySchema } from "./schemas";
 
 const taskRoutes = new Hono<{
   Variables: AuthVariables;
 }>();
-
-const taskResponseFields = {
-  id: task.id,
-  title: task.title,
-  description: task.description,
-  status: task.status,
-  priority: task.priority,
-  creator_id: task.creatorId,
-  assignee_id: task.assigneeId,
-  due_date: task.dueDate,
-  created_at: task.createdAt,
-  updated_at: task.updatedAt,
-};
 
 taskRoutes.get("/", requireAuth, zValidator("query", listProjectTasksQuerySchema), async (c) => {
   const user = c.var.user;
