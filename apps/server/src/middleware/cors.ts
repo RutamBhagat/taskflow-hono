@@ -4,7 +4,7 @@ import { cors } from "hono/cors";
 export function createCorsMiddleware() {
   return cors({
     origin: env.CORS_ORIGIN,
-    allowMethods: ["GET", "POST", "OPTIONS"],
+    allowMethods: ["GET", "POST", "PATCH", "DELETE", "OPTIONS"],
     allowHeaders: ["Content-Type"],
     credentials: true,
   });

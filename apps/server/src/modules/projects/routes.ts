@@ -14,6 +14,8 @@ const projectRoutes = new Hono<{
   Variables: AuthVariables;
 }>();
 
+projectRoutes.route("/:id/tasks", taskRoutes);
+
 projectRoutes.get("/", requireAuth, async (c) => {
   const user = c.var.user;
 
@@ -162,7 +164,5 @@ projectRoutes.delete("/:id", requireAuth, async (c) => {
 
   return new Response(null, { status: 204 });
 });
-
-projectRoutes.route("/:id/tasks", taskRoutes);
 
 export { projectRoutes };
