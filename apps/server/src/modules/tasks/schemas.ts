@@ -1,6 +1,8 @@
 import { z } from "zod";
 
-export const listProjectTasksQuerySchema = z.object({
+import { paginationQuerySchema } from "../pagination";
+
+export const listProjectTasksQuerySchema = paginationQuerySchema.extend({
   assignee: z.string().trim().min(1).optional(),
   status: z.enum(["todo", "in_progress", "done"]).optional(),
 });

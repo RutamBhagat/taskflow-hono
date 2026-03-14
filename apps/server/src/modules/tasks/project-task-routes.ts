@@ -7,6 +7,7 @@ import { task } from "@taskflow-hono/db/schema/tasks";
 import { Hono } from "hono";
 
 import { requireAuth } from "@/middleware/require-auth";
+import { getPagination } from "../pagination";
 import { getProjectAccessCondition } from "../projects/repository";
 import { taskResponseFields } from "./repository";
 import { createProjectTaskSchema, listProjectTasksQuerySchema } from "./schemas";
@@ -19,6 +20,7 @@ taskRoutes.get("/", requireAuth, zValidator("query", listProjectTasksQuerySchema
   const user = c.var.user;
   const projectId = c.req.param("id");
   const query = c.req.valid("query");
+  const pagination = getPagination(query);
 
   if (!projectId) {
     return c.json({ error: "not found" }, 404);
@@ -43,9 +45,15 @@ taskRoutes.get("/", requireAuth, zValidator("query", listProjectTasksQuerySchema
         query.assignee ? eq(task.assigneeId, query.assignee) : undefined,
       ),
     )
-    .orderBy(desc(task.createdAt));
+    .orderBy(desc(task.createdAt))
+    .limit(pagination.limit)
+    .offset(pagination.offset);
 
-  return c.json({ tasks });
+  return c.json({
+    page: pagination.page,
+    limit: pagination.limit,
+    tasks,
+  });
 });
 
 taskRoutes.post("/", requireAuth, zValidator("json", createProjectTaskSchema), async (c) => {
