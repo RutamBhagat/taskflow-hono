@@ -6,7 +6,6 @@ import { task } from "@taskflow-hono/db/schema/tasks";
 import { Hono } from "hono";
 
 import { requireAuth } from "@/middleware/require-auth";
-import { getPagination } from "../pagination";
 import { getProjectAccessCondition } from "./repository";
 import { createProjectSchema, listProjectsQuerySchema, updateProjectSchema } from "./schemas";
 import { taskRoutes } from "../tasks/project-task-routes";
@@ -20,7 +19,7 @@ projectRoutes.route("/:id/tasks", taskRoutes);
 projectRoutes.get("/", requireAuth, zValidator("query", listProjectsQuerySchema), async (c) => {
   const user = c.var.user;
   const query = c.req.valid("query");
-  const pagination = getPagination(query);
+  const offset = (query.page - 1) * query.limit;
 
   // returns projects the user owns or can access through one of their tasks
   const projects = await db
@@ -34,12 +33,12 @@ projectRoutes.get("/", requireAuth, zValidator("query", listProjectsQuerySchema)
     .from(project)
     .where(getProjectAccessCondition(user.id))
     .orderBy(desc(project.createdAt))
-    .limit(pagination.limit)
-    .offset(pagination.offset);
+    .limit(query.limit)
+    .offset(offset);
 
   return c.json({
-    page: pagination.page,
-    limit: pagination.limit,
+    page: query.page,
+    limit: query.limit,
     projects,
   });
 });
