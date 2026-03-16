@@ -1,6 +1,7 @@
 import { type AuthVariables } from "@taskflow-hono/auth";
 import { zValidator } from "@hono/zod-validator";
-import { and, db, desc, eq } from "@taskflow-hono/db";
+import { and, db, desc, eq, sql } from "@taskflow-hono/db";
+import { user as authUser } from "@taskflow-hono/db/schema/auth";
 import { project } from "@taskflow-hono/db/schema/projects";
 import { task } from "@taskflow-hono/db/schema/tasks";
 import { Hono } from "hono";
@@ -63,6 +64,64 @@ projectRoutes.post("/", requireAuth, zValidator("json", createProjectSchema), as
     });
 
   return c.json(createdProject, 201);
+});
+
+projectRoutes.get("/:id/stats", requireAuth, async (c) => {
+  const user = c.var.user;
+  const projectId = c.req.param("id");
+
+  const [existingProject] = await db
+    .select({ id: project.id })
+    .from(project)
+    .where(and(eq(project.id, projectId), getProjectAccessCondition(user.id)));
+
+  if (!existingProject) {
+    return c.json({ error: "not found" }, 404);
+  }
+
+  const statusCounts = await db
+    .select({
+      status: task.status,
+      count: sql<number>`cast(count(*) as int)`,
+    })
+    .from(task)
+    .where(eq(task.projectId, projectId))
+    .groupBy(task.status);
+
+  const countsByStatus = {
+    todo: 0,
+    in_progress: 0,
+    done: 0,
+  };
+
+  for (const statusCount of statusCounts) {
+    countsByStatus[statusCount.status] = statusCount.count;
+  }
+
+  const assigneeCounts = await db
+    .select({
+      assignee_id: task.assigneeId,
+      assignee_name: authUser.name,
+      count: sql<number>`cast(count(*) as int)`,
+    })
+    .from(task)
+    .leftJoin(authUser, eq(authUser.id, task.assigneeId))
+    .where(eq(task.projectId, projectId))
+    .groupBy(task.assigneeId, authUser.name);
+
+  const countsByAssignee = assigneeCounts
+    .map((assigneeCount) => ({
+      assignee_id: assigneeCount.assignee_id,
+      assignee_name: assigneeCount.assignee_name,
+      count: assigneeCount.count,
+    }))
+    .sort((left, right) => right.count - left.count);
+
+  return c.json({
+    project_id: projectId,
+    counts_by_status: countsByStatus,
+    counts_by_assignee: countsByAssignee,
+  });
 });
 
 projectRoutes.get("/:id", requireAuth, async (c) => {
