@@ -1,7 +1,9 @@
 import { auth } from "@taskflow-hono/auth";
 import { Hono } from "hono";
 
-const authRoutes = new Hono();
+import { type AppEnv } from "@/logger";
+
+const authRoutes = new Hono<AppEnv>();
 
 authRoutes.on(["POST", "GET"], "/*", (c) => {
   return auth.handler(c.req.raw);

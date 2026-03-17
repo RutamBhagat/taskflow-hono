@@ -1,4 +1,3 @@
-import { type AuthVariables } from "@taskflow-hono/auth";
 import { zValidator } from "@hono/zod-validator";
 import { and, db, desc, eq, sql } from "@taskflow-hono/db";
 import { user as authUser } from "@taskflow-hono/db/schema/auth";
@@ -6,14 +5,13 @@ import { project } from "@taskflow-hono/db/schema/projects";
 import { task } from "@taskflow-hono/db/schema/tasks";
 import { Hono } from "hono";
 
+import { type AppEnv } from "@/logger";
 import { requireAuth } from "@/middleware/require-auth";
 import { getProjectAccessCondition } from "./repository";
 import { createProjectSchema, listProjectsQuerySchema, updateProjectSchema } from "./schemas";
 import { taskRoutes } from "../tasks/project-task-routes";
 
-const projectRoutes = new Hono<{
-  Variables: AuthVariables;
-}>();
+const projectRoutes = new Hono<AppEnv>();
 
 projectRoutes.route("/:id/tasks", taskRoutes);
 

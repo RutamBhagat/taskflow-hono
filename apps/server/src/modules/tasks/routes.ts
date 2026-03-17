@@ -1,4 +1,3 @@
-import { type AuthVariables } from "@taskflow-hono/auth";
 import { zValidator } from "@hono/zod-validator";
 import { and, db, eq } from "@taskflow-hono/db";
 import { user as authUser } from "@taskflow-hono/db/schema/auth";
@@ -6,14 +5,13 @@ import { project } from "@taskflow-hono/db/schema/projects";
 import { task } from "@taskflow-hono/db/schema/tasks";
 import { Hono } from "hono";
 
+import { type AppEnv } from "@/logger";
 import { requireAuth } from "@/middleware/require-auth";
 import { getProjectAccessCondition } from "../projects/repository";
 import { taskResponseFields } from "./repository";
 import { updateTaskSchema } from "./schemas";
 
-const taskRoutes = new Hono<{
-  Variables: AuthVariables;
-}>();
+const taskRoutes = new Hono<AppEnv>();
 
 taskRoutes.patch("/:id", requireAuth, zValidator("json", updateTaskSchema), async (c) => {
   const user = c.var.user;

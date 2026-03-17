@@ -1,9 +1,9 @@
-import { auth, type AuthVariables } from "@taskflow-hono/auth";
+import { auth } from "@taskflow-hono/auth";
 import { createMiddleware } from "hono/factory";
 
-export const requireAuth = createMiddleware<{
-  Variables: AuthVariables;
-}>(async (c, next) => {
+import { type AppEnv } from "@/logger";
+
+export const requireAuth = createMiddleware<AppEnv>(async (c, next) => {
   const session = await auth.api.getSession({
     headers: c.req.raw.headers,
   });
@@ -14,6 +14,7 @@ export const requireAuth = createMiddleware<{
 
   c.set("user", session.user);
   c.set("session", session.session);
+  c.set("logger", c.var.logger.child({ userId: session.user.id }));
 
   await next();
 });
