@@ -1,5 +1,5 @@
 import { zValidator } from "@hono/zod-validator";
-import { and, db, desc, eq, sql } from "@taskflow-hono/db";
+import { and, db, desc, eq, or, sql } from "@taskflow-hono/db";
 import { user as authUser } from "@taskflow-hono/db/schema/auth";
 import { project } from "@taskflow-hono/db/schema/projects";
 import { task } from "@taskflow-hono/db/schema/tasks";
@@ -35,11 +35,7 @@ projectRoutes.get("/", requireAuth, zValidator("query", listProjectsQuerySchema)
     .limit(query.limit)
     .offset(offset);
 
-  return c.json({
-    page: query.page,
-    limit: query.limit,
-    projects,
-  });
+  return c.json({ projects });
 });
 
 projectRoutes.post("/", requireAuth, zValidator("json", createProjectSchema), async (c) => {
@@ -69,12 +65,34 @@ projectRoutes.get("/:id/stats", requireAuth, async (c) => {
   const projectId = c.req.param("id");
 
   const [existingProject] = await db
-    .select({ id: project.id })
+    .select({
+      id: project.id,
+      ownerId: project.ownerId,
+    })
     .from(project)
-    .where(and(eq(project.id, projectId), getProjectAccessCondition(user.id)));
+    .where(eq(project.id, projectId));
 
   if (!existingProject) {
     return c.json({ error: "not found" }, 404);
+  }
+
+  const canAccessProject = existingProject.ownerId === user.id;
+
+  if (!canAccessProject) {
+    const [userProjectTask] = await db
+      .select({ id: task.id })
+      .from(task)
+      .where(
+        and(
+          eq(task.projectId, projectId),
+          or(eq(task.creatorId, user.id), eq(task.assigneeId, user.id)),
+        ),
+      )
+      .limit(1);
+
+    if (!userProjectTask) {
+      return c.json({ error: "forbidden" }, 403);
+    }
   }
 
   const statusCounts = await db
@@ -133,12 +151,32 @@ projectRoutes.get("/:id", requireAuth, async (c) => {
       description: project.description,
       owner_id: project.ownerId,
       created_at: project.createdAt,
+      ownerId: project.ownerId,
     })
     .from(project)
-    .where(and(eq(project.id, projectId), getProjectAccessCondition(user.id)));
+    .where(eq(project.id, projectId));
 
   if (!projectDetails) {
     return c.json({ error: "not found" }, 404);
+  }
+
+  const canAccessProject = projectDetails.ownerId === user.id;
+
+  if (!canAccessProject) {
+    const [userProjectTask] = await db
+      .select({ id: task.id })
+      .from(task)
+      .where(
+        and(
+          eq(task.projectId, projectId),
+          or(eq(task.creatorId, user.id), eq(task.assigneeId, user.id)),
+        ),
+      )
+      .limit(1);
+
+    if (!userProjectTask) {
+      return c.json({ error: "forbidden" }, 403);
+    }
   }
 
   const tasks = await db
@@ -162,6 +200,7 @@ projectRoutes.get("/:id", requireAuth, async (c) => {
     name: projectDetails.name,
     description: projectDetails.description,
     owner_id: projectDetails.owner_id,
+    created_at: projectDetails.created_at,
     tasks,
   });
 });

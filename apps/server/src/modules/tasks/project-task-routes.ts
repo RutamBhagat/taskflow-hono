@@ -1,5 +1,5 @@
 import { zValidator } from "@hono/zod-validator";
-import { and, db, desc, eq } from "@taskflow-hono/db";
+import { and, db, desc, eq, or } from "@taskflow-hono/db";
 import { user as authUser } from "@taskflow-hono/db/schema/auth";
 import { project } from "@taskflow-hono/db/schema/projects";
 import { task } from "@taskflow-hono/db/schema/tasks";
@@ -7,7 +7,6 @@ import { Hono } from "hono";
 
 import { type AppEnv } from "@/logger";
 import { requireAuth } from "@/middleware/require-auth";
-import { getProjectAccessCondition } from "../projects/repository";
 import { taskResponseFields } from "./repository";
 import { createProjectTaskSchema, listProjectTasksQuerySchema } from "./schemas";
 
@@ -24,12 +23,33 @@ taskRoutes.get("/", requireAuth, zValidator("query", listProjectTasksQuerySchema
   }
 
   const [existingProject] = await db
-    .select({ id: project.id })
+    .select({
+      id: project.id,
+      ownerId: project.ownerId,
+    })
     .from(project)
-    .where(and(eq(project.id, projectId), getProjectAccessCondition(user.id)));
+    .where(eq(project.id, projectId));
 
   if (!existingProject) {
     return c.json({ error: "not found" }, 404);
+  }
+
+  const canAccessProject = existingProject.ownerId === user.id;
+
+  if (!canAccessProject) {
+    const [userProjectTask] = await db
+      .select({ id: task.id })
+      .from(task)
+      .where(
+        and(
+          eq(task.projectId, projectId),
+          or(eq(task.creatorId, user.id), eq(task.assigneeId, user.id)),
+        ),
+      );
+
+    if (!userProjectTask) {
+      return c.json({ error: "forbidden" }, 403);
+    }
   }
 
   const tasks = await db
@@ -46,11 +66,7 @@ taskRoutes.get("/", requireAuth, zValidator("query", listProjectTasksQuerySchema
     .limit(query.limit)
     .offset(offset);
 
-  return c.json({
-    page: query.page,
-    limit: query.limit,
-    tasks,
-  });
+  return c.json({ tasks });
 });
 
 taskRoutes.post("/", requireAuth, zValidator("json", createProjectTaskSchema), async (c) => {
@@ -63,12 +79,33 @@ taskRoutes.post("/", requireAuth, zValidator("json", createProjectTaskSchema), a
   }
 
   const [existingProject] = await db
-    .select({ id: project.id })
+    .select({
+      id: project.id,
+      ownerId: project.ownerId,
+    })
     .from(project)
-    .where(and(eq(project.id, projectId), getProjectAccessCondition(user.id)));
+    .where(eq(project.id, projectId));
 
   if (!existingProject) {
     return c.json({ error: "not found" }, 404);
+  }
+
+  const canAccessProject = existingProject.ownerId === user.id;
+
+  if (!canAccessProject) {
+    const [userProjectTask] = await db
+      .select({ id: task.id })
+      .from(task)
+      .where(
+        and(
+          eq(task.projectId, projectId),
+          or(eq(task.creatorId, user.id), eq(task.assigneeId, user.id)),
+        ),
+      );
+
+    if (!userProjectTask) {
+      return c.json({ error: "forbidden" }, 403);
+    }
   }
 
   if (body.assignee_id) {

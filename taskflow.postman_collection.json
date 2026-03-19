@@ -97,14 +97,15 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('Status code is 200', function () {",
-                  "  pm.response.to.have.status(200);",
+                  "pm.test('Status code is 201', function () {",
+                  "  pm.response.to.have.status(201);",
                   "});",
-                  "pm.test('Response includes user and token', function () {",
+                  "pm.test('Response includes user and session', function () {",
                   "  const json = pm.response.json();",
                   "  pm.expect(json).to.have.property('user');",
                   "  pm.expect(json.user).to.have.property('email', pm.collectionVariables.get('testEmail'));",
-                  "  pm.expect(json).to.have.property('token');",
+                  "  pm.expect(json).to.have.property('session');",
+                  "  pm.expect(json.session).to.have.property('userId', json.user.id);",
                   "  pm.collectionVariables.set('assigneeId', json.user.id);",
                   "});",
                   "pm.test('Session cookie is set', function () {",
@@ -140,7 +141,7 @@
           },
           "response": [
             {
-              "name": "200 OK",
+              "name": "201 Created",
               "originalRequest": {
                 "method": "POST",
                 "header": [
@@ -159,8 +160,8 @@
                   "path": ["api", "auth", "sign-up", "email"]
                 }
               },
-              "status": "OK",
-              "code": 200,
+              "status": "Created",
+              "code": 201,
               "_postman_previewlanguage": "json",
               "header": [
                 {
@@ -172,7 +173,7 @@
                   "value": "better-auth.session_token=<session>; Path=/; HttpOnly"
                 }
               ],
-              "body": "{\n  \"token\": \"better-auth-session-token\",\n  \"user\": {\n    \"id\": \"better-auth-user-id\",\n    \"name\": \"Jane Doe\",\n    \"email\": \"jane@example.com\",\n    \"emailVerified\": false,\n    \"image\": null,\n    \"createdAt\": \"2026-04-10T10:00:00Z\",\n    \"updatedAt\": \"2026-04-10T10:00:00Z\"\n  }\n}"
+              "body": "{\n  \"user\": {\n    \"id\": \"better-auth-user-id\",\n    \"name\": \"Jane Doe\",\n    \"email\": \"jane@example.com\"\n  },\n  \"session\": {\n    \"id\": \"session-id\",\n    \"userId\": \"better-auth-user-id\",\n    \"expiresAt\": \"2026-04-10T10:00:00Z\"\n  }\n}"
             }
           ]
         },
@@ -201,11 +202,12 @@
                   "pm.test('Status code is 200', function () {",
                   "  pm.response.to.have.status(200);",
                   "});",
-                  "pm.test('Response includes user and token', function () {",
+                  "pm.test('Response includes user and session', function () {",
                   "  const json = pm.response.json();",
                   "  pm.expect(json).to.have.property('user');",
                   "  pm.expect(json.user).to.have.property('email', pm.collectionVariables.get('testEmail'));",
-                  "  pm.expect(json).to.have.property('token');",
+                  "  pm.expect(json).to.have.property('session');",
+                  "  pm.expect(json.session).to.have.property('userId', json.user.id);",
                   "  pm.collectionVariables.set('assigneeId', json.user.id);",
                   "});",
                   "pm.test('Session cookie is set', function () {",
